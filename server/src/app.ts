@@ -1,0 +1,15 @@
+import express from "express";
+import cors from "cors";
+import rateLimit from "express-rate-limit";
+import { env } from "./config/env.js";
+import authRoutes from "./routes/auth.routes.js";
+import courseRoutes from "./routes/course.routes.js";
+import enrollmentRoutes from "./routes/enrollment.routes.js";
+import materialRoutes from "./routes/material.routes.js";
+import tutorRoutes from "./routes/tutor.routes.js";
+import quizRoutes from "./routes/quiz.routes.js";
+import progressRoutes from "./routes/progress.routes.js";
+const app=express();app.disable("x-powered-by");app.use(cors({origin:env.CLIENT_ORIGIN,credentials:true}));app.use(express.json({limit:"1mb"}));app.use(rateLimit({windowMs:15*60*1000,max:250,standardHeaders:true,legacyHeaders:false}));
+app.get("/api/health",(_req,res)=>res.json({status:"ok",service:"ai-tutor-api"}));app.use("/api/auth",authRoutes);app.use("/api/courses",courseRoutes);app.use("/api/enrollments",enrollmentRoutes);app.use("/api/materials",materialRoutes);app.use("/api/tutor",tutorRoutes);app.use("/api/quizzes",quizRoutes);app.use("/api/progress",progressRoutes);
+app.use((_req,res)=>res.status(404).json({message:"Route not found"}));app.use((error:any,_req:express.Request,res:express.Response,_next:express.NextFunction)=>{console.error(error);const status=Number(error.status)||500;res.status(status).json({message:status>=500?"Internal server error":error.message||"Request failed"});});
+export default app;
